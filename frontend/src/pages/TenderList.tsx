@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, X, ArrowDownUp, ListFilter } from 'lucide-react';
 import TenderCard from '../components/TenderCard';
+import Badge from '../components/Badge';
 import type { Tender } from '../types';
 
 export default function TenderList({ tenders, savedIds, onSave }: { tenders: Tender[]; savedIds: string[]; onSave: (id: string) => void }) {
