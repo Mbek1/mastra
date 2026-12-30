@@ -2,7 +2,7 @@
 
 Mastra is a Zambia-first tender discovery, preparation and tracking platform for individuals, SMEs and established businesses.
 
-> **Development status:** Milestone 1 — responsive tender-discovery frontend prototype. The current tender records are clearly marked sample data and are not live procurement notices. API persistence, authentication, publisher verification and submission integrations are not yet connected.
+> Development status: the responsive React frontend is a demonstration prototype using clearly labelled sample tender records. A NestJS API foundation has now been added, including MongoDB Atlas connectivity configuration and health checks. Authentication, live tender persistence, publisher verification and submission integrations are not yet implemented.
 
 ## Product principles
 
@@ -14,49 +14,67 @@ Mastra is a Zambia-first tender discovery, preparation and tracking platform for
 
 ## Repository structure
 
-```text
-mastra/
-├── frontend/       # React + TypeScript + Vite web application
-├── backend/        # Reserved for Laravel 12 REST API (next milestone)
-└── docs/           # Architecture and implementation notes
-```
+    mastra/
+    ├── frontend/       React + TypeScript + Vite web application
+    ├── backend/        NestJS + TypeScript REST API
+    └── docs/           Architecture and implementation notes
 
-## Requirements
+## Technology
 
-- Node.js 20.19+ or 22.12+
-- npm 10+
+- Frontend: React, TypeScript and Vite.
+- Backend: NestJS 12 and TypeScript.
+- Database: MongoDB Atlas, accessed through Mongoose.
+- API prefix: /api/v1.
+- Runtime: Node.js 22.12+; Node.js 24 is used by the backend CI workflow.
+- Documents: planned private object storage; uploaded files will not be stored directly in MongoDB.
 
 ## Run the frontend
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+    cd frontend
+    npm install
+    npm run dev
 
-Open the URL printed by Vite, normally `http://localhost:5173`.
+Open the Vite URL, normally http://localhost:5173.
 
-## Build and preview
+## Run the backend
 
-```bash
-cd frontend
-npm run build
-npm run preview
-```
+Requirements: Node.js 22.12+ and npm 10+.
 
-## Environment
+1. Create a MongoDB Atlas cluster and a database user with access to the Mastra database.
+2. Configure the Atlas network access list for the backend host. Avoid opening database access to the entire internet in production.
+3. From the repository root, enter the backend directory and install dependencies:
 
-Copy `frontend/.env.example` to `frontend/.env.local` when an API is available:
+       cd backend
+       npm install
 
-```env
-VITE_API_BASE_URL=http://localhost:8000/api
-```
+4. Copy backend/.env.example to backend/.env.
+5. Set MONGODB_URI to the Atlas connection string, set MONGODB_DB_NAME to mastra, and set CORS_ORIGINS to the exact frontend origin(s). URL-encode special characters in the database user's password before placing it in the URI.
+6. Start the development server:
 
-Until the API is connected, the interface uses the sample dataset in `frontend/src/data/tenders.ts`. Saved tender IDs are stored in browser local storage for this prototype only.
+       npm run start:dev
 
-## Next milestone
+The API listens on port 3000 by default. Liveness: http://localhost:3000/api/v1/health. Database readiness: http://localhost:3000/api/v1/health/ready.
 
-Create the Laravel 12 API, MySQL migrations and authenticated endpoints for users, organisations, tender sources, tenders, saved tenders and applicant-owned application tracking. See [`docs/architecture.md`](docs/architecture.md).
+The API intentionally refuses to start without a valid MongoDB URI. Keep backend/.env out of version control. Never put the Atlas URI in a Vite variable or share it in chat.
+
+## Frontend API configuration
+
+Copy frontend/.env.example to frontend/.env.local when connecting the web application to the API. The local API base URL is:
+
+    VITE_API_BASE_URL=http://localhost:3000/api/v1
+
+The frontend currently uses the sample dataset in frontend/src/data/tenders.ts. Saved tender IDs are stored in browser local storage for this prototype only; they are not yet persisted to MongoDB.
+
+## Current backend foundation
+
+- NestJS application bootstrap and versioned API prefix.
+- Environment configuration validation.
+- MongoDB Atlas connection through Mongoose.
+- Helmet security headers, CORS allow-list and global request validation.
+- Liveness and database-readiness endpoints.
+- GitHub Actions build workflow for the backend.
+
+User authentication, organisation membership, tender CRUD, application tracking, notifications, file storage and publisher tools remain future implementation work. See docs/architecture.md for the staged plan.
 
 ## Important operational note
 
