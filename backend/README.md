@@ -18,7 +18,7 @@ Authentication, users, organisations, tender records, application tracking, noti
 
 ## Requirements
 
-- Node.js 22.12 or later.
+- Node.js 24.24.0 (pinned in .node-version and the deployment Dockerfile).
 - npm 10 or later.
 - A MongoDB Atlas cluster and database user.
 
@@ -38,18 +38,36 @@ Authentication, users, organisations, tender records, application tracking, noti
 
 The service listens on 0.0.0.0 and port 3000 by default, which is suitable for local development and container-based hosting.
 
-## Deploy on Render
+## Deploy on Railway
 
-The repository includes a root-level render.yaml Blueprint for the Mastra API. In Render, create a new Blueprint and connect this repository. The Blueprint defines a Node web service with backend/ as its root directory, a build command, production start command and database-readiness health check.
+Railway can deploy this service directly from the GitHub repository.
 
-During Blueprint setup, provide these values when prompted:
+1. Open https://railway.com/ and sign in.
+2. Create a new project and choose an empty project.
+3. Add a service from GitHub and connect Mbek1/mastra.
+4. In the service Settings, set the Root Directory to /backend.
+5. Set the Build Command to npm install --include=dev --no-audit --no-fund && npm run build.
+6. Set the Start Command to npm run start:prod.
+7. In Settings → Networking, generate a public domain.
+8. In the service Variables tab, set the variables listed below. Railway automatically provides PORT; the NestJS app listens on it.
 
-- MONGODB_URI: the MongoDB Atlas connection string. Keep it secret.
-- CORS_ORIGINS: the exact deployed Netlify origin, for example https://your-site-name.netlify.app. Do not include a trailing slash. Add local origins only in a development environment.
+Use these service variables:
 
-The Blueprint pins Node.js 24.24.0. Once the service is created, copy its public HTTPS URL and configure the frontend's VITE_API_BASE_URL to <api-url>/api/v1 in Netlify, then trigger a new frontend deploy.
+- NODE_ENV=production
+- MONGODB_URI=<your private MongoDB Atlas connection string>
+- MONGODB_DB_NAME=mastra
+- MONGODB_MAX_POOL_SIZE=10
+- CORS_ORIGINS=<exact Netlify site origin, such as https://your-site.netlify.app>
 
-For MongoDB Atlas, add the backend host's outbound IP addresses to Network Access. If the hosting plan does not provide stable egress IPs, use the narrowest supported network strategy for that plan and account for this in production security review. Do not use 0.0.0.0/0 as a permanent production rule.
+Configure the healthcheck path as /api/v1/health/ready. It returns HTTP 503 if MongoDB Atlas is not connected, so create the Atlas database user and allow the backend host's outbound network access before relying on this readiness check.
+
+For this repository's isolated monorepo layout, Railway's documented method is to set the service root directory to /backend. Railway will then build and deploy that directory independently. Keep watch paths scoped to /backend/** if you later configure them.
+
+Do not add railway.toml for a new service: Railway's current documentation says the legacy Config-as-Code method is deprecated for new services. Use the service dashboard settings instead.
+
+Railway's Free plan currently includes $5 of monthly usage credit, but services sleep after around 5–10 minutes without outbound traffic and wake on the next request. The Hobby plan has a $5 monthly minimum and keeps services always on. Review current pricing before choosing a paid plan.
+
+After deployment, copy the Railway public HTTPS URL and set the Netlify environment variable VITE_API_BASE_URL to <railway-api-url>/api/v1, then redeploy the frontend.
 
 ## Environment variables
 
