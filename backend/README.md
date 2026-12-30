@@ -38,6 +38,19 @@ Authentication, users, organisations, tender records, application tracking, noti
 
 The service listens on 0.0.0.0 and port 3000 by default, which is suitable for local development and container-based hosting.
 
+## Deploy on Render
+
+The repository includes a root-level render.yaml Blueprint for the Mastra API. In Render, create a new Blueprint and connect this repository. The Blueprint defines a Node web service with backend/ as its root directory, a build command, production start command and database-readiness health check.
+
+During Blueprint setup, provide these values when prompted:
+
+- MONGODB_URI: the MongoDB Atlas connection string. Keep it secret.
+- CORS_ORIGINS: the exact deployed Netlify origin, for example https://your-site-name.netlify.app. Do not include a trailing slash. Add local origins only in a development environment.
+
+The Blueprint pins Node.js 24.24.0. Once the service is created, copy its public HTTPS URL and configure the frontend's VITE_API_BASE_URL to <api-url>/api/v1 in Netlify, then trigger a new frontend deploy.
+
+For MongoDB Atlas, add the backend host's outbound IP addresses to Network Access. If the hosting plan does not provide stable egress IPs, use the narrowest supported network strategy for that plan and account for this in production security review. Do not use 0.0.0.0/0 as a permanent production rule.
+
 ## Environment variables
 
 - NODE_ENV: development, test or production.
