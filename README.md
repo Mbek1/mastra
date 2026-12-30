@@ -59,9 +59,13 @@ The API intentionally refuses to start without a valid MongoDB URI. Keep backend
 
 ## Deploy the backend
 
-A Render Blueprint is provided at the repository root in render.yaml. In Render, choose **New + → Blueprint**, connect this repository and follow the prompts for MONGODB_URI and CORS_ORIGINS. The service uses backend/ as its root directory and exposes the NestJS API under /api/v1.
+The backend is prepared for Railway deployment. Create an empty project, connect the GitHub repository Mbek1/mastra, set the service Root Directory to /backend, then use:
 
-For CORS_ORIGINS, enter the exact public Netlify site origin (scheme and hostname only, without a trailing slash). Once Render deploys successfully, copy the backend's HTTPS URL.
+- Build command: npm install --include=dev --no-audit --no-fund && npm run build
+- Start command: npm run start:prod
+- Healthcheck path: /api/v1/health/ready
+
+Set MONGODB_URI to the private Atlas URI and CORS_ORIGINS to the exact Netlify site origin in Railway's Variables tab. Railway automatically provides PORT. Full instructions and the required variables are in backend/README.md.
 
 ## Frontend API configuration
 
