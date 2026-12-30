@@ -57,6 +57,12 @@ The API listens on port 3000 by default. Liveness: http://localhost:3000/api/v1/
 
 The API intentionally refuses to start without a valid MongoDB URI. Keep backend/.env out of version control. Never put the Atlas URI in a Vite variable or share it in chat.
 
+## Deploy the backend
+
+A Render Blueprint is provided at the repository root in render.yaml. In Render, choose **New + → Blueprint**, connect this repository and follow the prompts for MONGODB_URI and CORS_ORIGINS. The service uses backend/ as its root directory and exposes the NestJS API under /api/v1.
+
+For CORS_ORIGINS, enter the exact public Netlify site origin (scheme and hostname only, without a trailing slash). Once Render deploys successfully, copy the backend's HTTPS URL.
+
 ## Frontend API configuration
 
 Copy frontend/.env.example to frontend/.env.local when connecting the web application to the API. The local API base URL is:
